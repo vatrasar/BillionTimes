@@ -111,45 +111,50 @@ private fun VerificationHeader(
     onCopyClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    Column(
         modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text(
-            text = stringResource(id = R.string.editor_verification_title),
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 1,
-            softWrap = false
-        )
-        IssueCountBadge(issueCount = issueCount, isChecking = isCheckingSpelling)
-        Spacer(modifier = Modifier.weight(1f))
-        IconButton(
-            onClick = onCopyClick,
-            modifier = Modifier.testTag("copyFixedTextButton")
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Icon(
-                imageVector = Icons.Default.ContentCopy,
-                contentDescription = stringResource(id = R.string.editor_copy_fixed_cd)
-            )
-        }
-        TextButton(
-            onClick = onEditClick,
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-            modifier = Modifier.testTag("editModeButton")
-        ) {
-            Icon(
-                imageVector = Icons.Default.Edit,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(4.dp))
             Text(
-                text = stringResource(id = R.string.editor_edit_button),
+                text = stringResource(id = R.string.editor_verification_title),
+                style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
-                softWrap = false
+                softWrap = false,
+                modifier = Modifier.weight(1f)
             )
+            IconButton(
+                onClick = onCopyClick,
+                modifier = Modifier.testTag("copyFixedTextButton")
+            ) {
+                Icon(
+                    imageVector = Icons.Default.ContentCopy,
+                    contentDescription = stringResource(id = R.string.editor_copy_fixed_cd)
+                )
+            }
+            TextButton(
+                onClick = onEditClick,
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                modifier = Modifier.testTag("editModeButton")
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Edit,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = stringResource(id = R.string.editor_edit_button),
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
         }
+        IssueCountBadge(issueCount = issueCount, isChecking = isCheckingSpelling)
     }
 }
 

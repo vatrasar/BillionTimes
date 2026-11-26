@@ -1,6 +1,7 @@
 package com.assiya.translateandfix.features.editor.presentation.editor
 
 import android.content.ClipData
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,6 +49,10 @@ fun EditorScreen(
     val clipboard = LocalClipboard.current
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
+
+    BackHandler(enabled = state.mode == EditorMode.VERIFY) {
+        viewModel.onEvent(EditorEvent.OnSwitchToEditMode)
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { effect ->
