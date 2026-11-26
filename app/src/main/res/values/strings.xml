@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Billion Times</string>
+
+    <!-- Editor Screen -->
+    <string name="editor_title">Billion Times</string>
+    <string name="editor_settings_cd">Open settings</string>
+    <string name="editor_mode_spell_only">%1$s · Spell check</string>
+    <string name="editor_mode_translate">%1$s → %2$s</string>
+    <string name="editor_input_label">Text to verify</string>
+    <string name="editor_input_placeholder">Paste or type your text here…</string>
+    <string name="editor_paste">Paste</string>
+    <string name="editor_clear">Clear</string>
+    <string name="editor_copy">Copy</string>
+    <string name="editor_check_button">Check</string>
+    <string name="editor_edit_button">Edit</string>
+    <string name="editor_copy_fixed_cd">Copy corrected text</string>
+    <string name="editor_verification_title">Verification</string>
+    <string name="editor_issues_count_plural">%1$d issues</string>
+    <string name="editor_issues_count_one">1 issue</string>
+    <string name="editor_no_issues">No spelling issues</string>
+    <string name="editor_checking_spelling">Checking spelling…</string>
+    <string name="editor_copied_snackbar">Copied to clipboard</string>
+    <string name="editor_clipboard_empty_snackbar">Clipboard is empty</string>
+    <string name="editor_empty_text_snackbar">Enter some text to check</string>
+
+    <!-- Literal Translation Card -->
+    <string name="translation_title">Literal translation</string>
+    <string name="translation_loading">Translating literally…</string>
+    <string name="translation_retranslate">Re-translate</string>
+    <string name="translation_stale_hint">Text was modified — tap Re-translate to update</string>
+    <string name="translation_missing_key">OpenRouter API key is not configured.</string>
+    <string name="translation_go_to_settings">Open Settings</string>
+    <string name="translation_copy_cd">Copy translation</string>
+
+    <!-- Word Correction Bottom Sheet -->
+    <string name="correction_title">Fix word</string>
+    <string name="correction_original_label">Original: %1$s</string>
+    <string name="correction_suggestions_label">Suggestions</string>
+    <string name="correction_no_suggestions">No dictionary suggestions found</string>
+    <string name="correction_manual_label">Custom replacement</string>
+    <string name="correction_apply">Apply</string>
+    <string name="correction_ignore_once">Ignore once</string>
+    <string name="correction_add_to_dictionary">Add to my dictionary</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_back_cd">Navigate back</string>
+    <string name="settings_api_section_title">OpenRouter API</string>
+    <string name="settings_api_key_label">API Key</string>
+    <string name="settings_api_key_placeholder">sk-or-v1-…</string>
+    <string name="settings_toggle_api_key_cd">Toggle API key visibility</string>
+    <string name="settings_model_id_label">Model ID</string>
+    <string name="settings_model_id_placeholder">google/gemini-2.5-flash-lite</string>
+    <string name="settings_model_id_hint">Fast models work best. Reasoning is disabled automatically for speed.</string>
+
+    <string name="settings_languages_section_title">Languages</string>
+    <string name="settings_source_language_label">Source language</string>
+    <string name="settings_target_language_label">Target language</string>
+    <string name="settings_same_language_note">Same language selected — spell check only, LLM translation is skipped.</string>
+
+    <string name="settings_dictionary_section_title">My Dictionary</string>
+    <string name="settings_dictionary_empty">No custom words added yet.</string>
+    <string name="settings_remove_word_cd">Remove word</string>
+    <string name="settings_save_button">Save</string>
+    <string name="settings_saved_snackbar">Settings saved</string>
+
+    <!-- Languages -->
+    <string name="language_english">English</string>
+    <string name="language_polish">Polish</string>
+    <string name="language_code_en">EN</string>
+    <string name="language_code_pl">PL</string>
+</resources>
