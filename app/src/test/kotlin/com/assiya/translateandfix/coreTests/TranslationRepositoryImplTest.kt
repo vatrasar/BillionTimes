@@ -2,6 +2,7 @@ package com.assiya.translateandfix.coreTests
 
 import com.assiya.translateandfix.core.data.remote.LiteralTranslationPromptBuilder
 import com.assiya.translateandfix.core.data.remote.OpenRouterApi
+import com.assiya.translateandfix.core.data.remote.WritingFeedbackPromptBuilder
 import com.assiya.translateandfix.core.data.remote.dto.ChatChoiceDTO
 import com.assiya.translateandfix.core.data.remote.dto.ChatChoiceMessageDTO
 import com.assiya.translateandfix.core.data.remote.dto.ChatCompletionRequestDTO
@@ -9,6 +10,7 @@ import com.assiya.translateandfix.core.data.remote.dto.ChatCompletionResponseDTO
 import com.assiya.translateandfix.core.data.repository.TranslationRepositoryImpl
 import com.assiya.translateandfix.core.domain.enums.SupportedLanguage
 import com.assiya.translateandfix.core.domain.model.TranslationResult
+import com.assiya.translateandfix.core.domain.model.WritingFeedbackResult
 import com.google.common.truth.Truth.assertThat
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -24,8 +26,14 @@ class TranslationRepositoryImplTest {
 
     private val openRouterApi: OpenRouterApi = mockk()
     private val promptBuilder = LiteralTranslationPromptBuilder()
+    private val writingFeedbackPromptBuilder = WritingFeedbackPromptBuilder()
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
-    private val repository = TranslationRepositoryImpl(openRouterApi, promptBuilder, json)
+    private val repository = TranslationRepositoryImpl(
+        openRouterApi,
+        promptBuilder,
+        writingFeedbackPromptBuilder,
+        json
+    )
 
     @Test
     fun translateLiterally_whenSourceEqualsTarget_returnsSkippedSameLanguage() = runTest {
@@ -91,5 +99,42 @@ class TranslationRepositoryImplTest {
 
         assertThat(result).isEqualTo(TranslationResult.Success("Cześć świecie"))
         coVerify(exactly = 2) { openRouterApi.createChatCompletion(any(), any()) }
+    }
+
+    @Test
+    fun improveWriting_whenApiKeyIsBlank_returnsMissingApiKey() = runTest {
+        val result = repository.improveWriting(
+            text = "I am working here since two years.",
+            userDoubt = "Not sure about since",
+            sourceLanguage = SupportedLanguage.ENGLISH,
+            apiKey = " ",
+            modelId = "openai/gpt-6-luna"
+        )
+
+        assertThat(result).isEqualTo(WritingFeedbackResult.MissingApiKey)
+        coVerify(exactly = 0) { openRouterApi.createChatCompletion(any(), any()) }
+    }
+
+    @Test
+    fun improveWriting_whenValidResponseReturned_returnsImprovedText() = runTest {
+        coEvery { openRouterApi.createChatCompletion(any(), any()) } returns Response.success(
+            ChatCompletionResponseDTO(
+                choices = listOf(
+                    ChatChoiceDTO(ChatChoiceMessageDTO(content = "I have been working here for two years."))
+                )
+            )
+        )
+
+        val result = repository.improveWriting(
+            text = "I am working here since two years.",
+            userDoubt = "Czy 'since' pasuje?",
+            sourceLanguage = SupportedLanguage.ENGLISH,
+            apiKey = "sk-test",
+            modelId = "openai/gpt-6-luna"
+        )
+
+        assertThat(result).isEqualTo(
+            WritingFeedbackResult.Success("I have been working here for two years.")
+        )
     }
 }

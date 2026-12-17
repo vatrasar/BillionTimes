@@ -7,10 +7,12 @@ import com.assiya.translateandfix.core.domain.enums.SupportedLanguage
 import com.assiya.translateandfix.core.domain.model.AppSettings
 import com.assiya.translateandfix.core.domain.model.MisspelledWord
 import com.assiya.translateandfix.core.domain.model.TranslationResult
+import com.assiya.translateandfix.core.domain.model.WritingFeedbackResult
 import com.assiya.translateandfix.core.domain.repository.SettingsRepository
 import com.assiya.translateandfix.features.editor.domain.usecase.AddCustomWordUseCase
 import com.assiya.translateandfix.features.editor.domain.usecase.ApplyWordReplacementUseCase
 import com.assiya.translateandfix.features.editor.domain.usecase.CheckTextUseCase
+import com.assiya.translateandfix.features.editor.domain.usecase.ImproveWritingUseCase
 import com.assiya.translateandfix.features.editor.domain.usecase.PreloadSpellCheckUseCase
 import com.assiya.translateandfix.features.editor.domain.usecase.TranslateTextUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,7 +34,8 @@ class EditorViewModel @Inject constructor(
     private val preloadSpellCheckUseCase: PreloadSpellCheckUseCase,
     private val translateTextUseCase: TranslateTextUseCase,
     private val applyWordReplacementUseCase: ApplyWordReplacementUseCase,
-    private val addCustomWordUseCase: AddCustomWordUseCase
+    private val addCustomWordUseCase: AddCustomWordUseCase,
+    private val improveWritingUseCase: ImproveWritingUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(EditorState())
@@ -48,6 +51,7 @@ class EditorViewModel @Inject constructor(
     private var lastPreloadedLanguage: SupportedLanguage? = null
     private var spellCheckJob: Job? = null
     private var translationJob: Job? = null
+    private var writingFeedbackJob: Job? = null
 
     init {
         observeSettings()
@@ -68,6 +72,9 @@ class EditorViewModel @Inject constructor(
             is EditorEvent.OnApplyWordFix -> handleApplyWordFix(event.replacement)
             is EditorEvent.OnIgnoreWordOnce -> handleIgnoreWordOnce(event.word)
             is EditorEvent.OnAddWordToDictionary -> handleAddWordToDictionary(event.word)
+            is EditorEvent.OnDoubtChanged -> handleDoubtChanged(event.value)
+            EditorEvent.OnToggleDoubtInput -> handleToggleDoubtInput()
+            EditorEvent.OnImproveWritingClicked -> handleImproveWritingClicked()
             EditorEvent.OnSettingsClicked -> emitNavEffect(EditorNavEffect.NavigateToSettings)
         }
     }
@@ -121,6 +128,7 @@ class EditorViewModel @Inject constructor(
     private fun handleClearText() {
         spellCheckJob?.cancel()
         translationJob?.cancel()
+        writingFeedbackJob?.cancel()
         _state.update {
             it.copy(
                 text = "",
@@ -133,7 +141,13 @@ class EditorViewModel @Inject constructor(
                 translationText = null,
                 translationError = null,
                 isMissingApiKey = false,
-                isTranslationStale = false
+                isTranslationStale = false,
+                userDoubt = "",
+                isDoubtExpanded = false,
+                isImprovingWriting = false,
+                improvedText = null,
+                writingFeedbackError = null,
+                isWritingFeedbackMissingApiKey = false
             )
         }
     }
@@ -219,6 +233,60 @@ class EditorViewModel @Inject constructor(
         viewModelScope.launch {
             addCustomWordUseCase(word, language)
             runSpellCheck(_state.value.text)
+        }
+    }
+
+    private fun handleDoubtChanged(value: String) {
+        _state.update { it.copy(userDoubt = value) }
+    }
+
+    private fun handleToggleDoubtInput() {
+        _state.update { it.copy(isDoubtExpanded = !it.isDoubtExpanded) }
+    }
+
+    private fun handleImproveWritingClicked() {
+        val currentText = _state.value.text
+        if (currentText.isBlank()) return
+        val doubt = _state.value.userDoubt
+
+        writingFeedbackJob?.cancel()
+        writingFeedbackJob = viewModelScope.launch {
+            _state.update {
+                it.copy(
+                    isImprovingWriting = true,
+                    writingFeedbackError = null,
+                    isWritingFeedbackMissingApiKey = false
+                )
+            }
+            val result = improveWritingUseCase(currentText, doubt, currentSettings)
+            applyWritingFeedbackResult(result)
+        }
+    }
+
+    private fun applyWritingFeedbackResult(result: WritingFeedbackResult) {
+        when (result) {
+            is WritingFeedbackResult.Success -> _state.update {
+                it.copy(
+                    isImprovingWriting = false,
+                    improvedText = result.improvedText,
+                    writingFeedbackError = null,
+                    isWritingFeedbackMissingApiKey = false
+                )
+            }
+            WritingFeedbackResult.MissingApiKey -> _state.update {
+                it.copy(
+                    isImprovingWriting = false,
+                    writingFeedbackError = null,
+                    isWritingFeedbackMissingApiKey = true
+                )
+            }
+            is WritingFeedbackResult.Error -> _state.update {
+                it.copy(
+                    isImprovingWriting = false,
+                    writingFeedbackError = result.message,
+                    isWritingFeedbackMissingApiKey = false
+                )
+            }
         }
     }
 

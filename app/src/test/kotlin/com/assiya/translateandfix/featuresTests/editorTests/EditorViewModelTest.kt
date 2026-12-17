@@ -6,6 +6,7 @@ import com.assiya.translateandfix.core.domain.model.AppSettings
 import com.assiya.translateandfix.core.domain.model.MisspelledWord
 import com.assiya.translateandfix.core.domain.model.SpellCheckResult
 import com.assiya.translateandfix.core.domain.model.TranslationResult
+import com.assiya.translateandfix.core.domain.model.WritingFeedbackResult
 import com.assiya.translateandfix.core.domain.repository.CustomDictionaryRepository
 import com.assiya.translateandfix.core.domain.repository.SettingsRepository
 import com.assiya.translateandfix.core.domain.repository.SpellCheckRepository
@@ -14,6 +15,7 @@ import com.assiya.translateandfix.coreTests.MainDispatcherRule
 import com.assiya.translateandfix.features.editor.domain.usecase.AddCustomWordUseCase
 import com.assiya.translateandfix.features.editor.domain.usecase.ApplyWordReplacementUseCase
 import com.assiya.translateandfix.features.editor.domain.usecase.CheckTextUseCase
+import com.assiya.translateandfix.features.editor.domain.usecase.ImproveWritingUseCase
 import com.assiya.translateandfix.features.editor.domain.usecase.PreloadSpellCheckUseCase
 import com.assiya.translateandfix.features.editor.domain.usecase.TranslateTextUseCase
 import com.assiya.translateandfix.features.editor.presentation.editor.EditorEffect
@@ -60,7 +62,8 @@ class EditorViewModelTest {
             preloadSpellCheckUseCase = PreloadSpellCheckUseCase(spellCheckRepository),
             translateTextUseCase = TranslateTextUseCase(translationRepository),
             applyWordReplacementUseCase = ApplyWordReplacementUseCase(),
-            addCustomWordUseCase = AddCustomWordUseCase(customDictionaryRepository)
+            addCustomWordUseCase = AddCustomWordUseCase(customDictionaryRepository),
+            improveWritingUseCase = ImproveWritingUseCase(translationRepository)
         )
     }
 
@@ -155,5 +158,41 @@ class EditorViewModelTest {
             assertThat(awaitItem()).isEqualTo(EditorEffect.CopyToClipboard("Corrected text"))
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun onImproveWritingClicked_passesDoubtAndUpdatesImprovedTextState() = runTest {
+        val improved = "I have been working here for two years."
+        coEvery {
+            translationRepository.improveWriting(
+                text = "I am working here since two years.",
+                userDoubt = "Nie jestem pewny co do since",
+                sourceLanguage = SupportedLanguage.ENGLISH,
+                apiKey = "sk-test",
+                modelId = "google/gemini-2.5-flash-lite"
+            )
+        } returns WritingFeedbackResult.Success(improved)
+
+        val viewModel = createViewModel()
+        viewModel.onEvent(EditorEvent.OnTextChanged("I am working here since two years."))
+        viewModel.onEvent(EditorEvent.OnDoubtChanged("Nie jestem pewny co do since"))
+        viewModel.onEvent(EditorEvent.OnImproveWritingClicked)
+
+        val state = viewModel.state.value
+        assertThat(state.isImprovingWriting).isFalse()
+        assertThat(state.improvedText).isEqualTo(improved)
+        assertThat(state.writingFeedbackError).isNull()
+    }
+
+    @Test
+    fun onToggleDoubtInput_togglesExpandedStateAndClearResetsIt() = runTest {
+        val viewModel = createViewModel()
+        assertThat(viewModel.state.value.isDoubtExpanded).isFalse()
+
+        viewModel.onEvent(EditorEvent.OnToggleDoubtInput)
+        assertThat(viewModel.state.value.isDoubtExpanded).isTrue()
+
+        viewModel.onEvent(EditorEvent.OnClearTextClicked)
+        assertThat(viewModel.state.value.isDoubtExpanded).isFalse()
     }
 }

@@ -32,6 +32,9 @@ sealed class EditorEvent {
     data class OnApplyWordFix(val replacement: String) : EditorEvent()
     data class OnIgnoreWordOnce(val word: String) : EditorEvent()
     data class OnAddWordToDictionary(val word: String) : EditorEvent()
+    data class OnDoubtChanged(val value: String) : EditorEvent()
+    data object OnToggleDoubtInput : EditorEvent()
+    data object OnImproveWritingClicked : EditorEvent()
     data object OnSettingsClicked : EditorEvent()
 }
 
@@ -49,7 +52,13 @@ data class EditorState(
     val translationText: String? = null,
     val translationError: String? = null,
     val isMissingApiKey: Boolean = false,
-    val isTranslationStale: Boolean = false
+    val isTranslationStale: Boolean = false,
+    val userDoubt: String = "",
+    val isDoubtExpanded: Boolean = false,
+    val isImprovingWriting: Boolean = false,
+    val improvedText: String? = null,
+    val writingFeedbackError: String? = null,
+    val isWritingFeedbackMissingApiKey: Boolean = false
 ) {
     val isSameLanguage: Boolean
         get() = sourceLanguage == targetLanguage

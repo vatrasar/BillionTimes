@@ -28,15 +28,17 @@ import com.assiya.translateandfix.features.editor.presentation.editor.ScreenComp
 import com.assiya.translateandfix.features.editor.presentation.editor.ScreenComponents.TranslationResultCard
 import com.assiya.translateandfix.features.editor.presentation.editor.ScreenComponents.VerificationTextCard
 import com.assiya.translateandfix.features.editor.presentation.editor.ScreenComponents.WordCorrectionBottomSheet
+import com.assiya.translateandfix.features.editor.presentation.editor.ScreenComponents.WritingFeedbackCard
 
 /**
  * Purpose: Main screen for entering text, verifying offline spelling with tap-to-fix corrections,
  * and viewing strict literal translations from OpenRouter.
  * Available Functionalities: Paste/Clear/Copy text, run offline spell check and literal translation
  * in parallel, tap highlighted words to fix/ignore/save to custom dictionary, edit corrected text
- * with preserved fixes, and navigate to Settings.
+ * with preserved fixes, request naturalness/grammar feedback with optional user doubts, and
+ * navigate to Settings.
  * Key UI elements: EditorTopBar, EditorInputCard, VerificationTextCard, TranslationResultCard,
- * WordCorrectionBottomSheet.
+ * WritingFeedbackCard, WordCorrectionBottomSheet.
  * Navigation: Start destination; navigates to SettingsScreen via EditorNavEffect.NavigateToSettings.
  */
 @Composable
@@ -169,6 +171,18 @@ private fun EditorBodyContent(
                     onCopyTranslationClick = { onEvent(EditorEvent.OnCopyTranslationClicked(it)) }
                 )
             }
+            WritingFeedbackCard(
+                userDoubt = state.userDoubt,
+                isDoubtExpanded = state.isDoubtExpanded,
+                improvedText = state.improvedText,
+                errorMessage = state.writingFeedbackError,
+                isLoading = state.isImprovingWriting,
+                isMissingApiKey = state.isWritingFeedbackMissingApiKey,
+                onToggleDoubtInput = { onEvent(EditorEvent.OnToggleDoubtInput) },
+                onDoubtChanged = { onEvent(EditorEvent.OnDoubtChanged(it)) },
+                onImproveClick = { onEvent(EditorEvent.OnImproveWritingClicked) },
+                onOpenSettingsClick = { onEvent(EditorEvent.OnSettingsClicked) }
+            )
         }
     }
 }

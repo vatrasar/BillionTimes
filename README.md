@@ -31,6 +31,7 @@ Most modern translators try to be helpful: they guess what you *meant* to say an
 * **Offline Word-by-Word Spell Check** — Verifies English and Polish text locally on your device with no internet connection required.
 * **Interactive Tap-to-Fix** — Misspelled words are highlighted directly in your text. Tap any highlighted word to pick a suggested replacement, type your own fix, ignore it once, or save it permanently.
 * **Strict Literal Translation** — Uses your own OpenRouter API key and chosen model to translate literally without guessing intent or fixing errors behind your back.
+* **Natural Phrasing & Grammar Check** — On the verification screen, optionally write down any doubts about specific parts of your text and tap **Improve phrasing** to see a more natural, grammatically accurate version of what you wrote.
 * **Spell-Check-Only Mode** — Set both source and target language to the same language (`EN → EN` or `PL → PL`) to check spelling offline without making any translation requests.
 * **Seamless Edit & One-Tap Copy** — Every fix you apply stays in your text when you switch back to edit mode, and a quick copy button lets you grab the corrected text in one tap.
 * **Personal Dictionary** — Save names, slang, or custom terms with one tap and manage your saved words anytime in Settings.
@@ -42,7 +43,8 @@ Most modern translators try to be helpful: they guess what you *meant* to say an
 1. **Paste or type** your message on the main screen.
 2. Tap **Check** — spelling is verified offline while the literal translation loads in parallel.
 3. **Tap any highlighted word** to fix typos, or read the literal translation to catch misused words.
-4. Tap the **Copy** icon to copy your polished message, or **Edit** to keep refining with all fixes preserved.
+4. *(Optional)* Enter any **doubts or questions** about your wording and tap **Improve phrasing** to see a more natural, grammatically accurate version of your text.
+5. Tap the **Copy** icon to copy your polished message, or **Edit** to keep refining with all fixes preserved.
 
 ---
 

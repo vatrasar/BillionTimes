@@ -33,6 +33,16 @@
     <string name="translation_go_to_settings">Open Settings</string>
     <string name="translation_copy_cd">Copy translation</string>
 
+    <!-- Writing Feedback Card -->
+    <string name="writing_feedback_title">Natural phrasing &amp; grammar</string>
+    <string name="writing_feedback_add_doubt">Add doubt or note</string>
+    <string name="writing_feedback_hide_doubt">Hide note</string>
+    <string name="writing_feedback_doubt_label">Your doubts or notes (optional)</string>
+    <string name="writing_feedback_doubt_placeholder">e.g. Not sure if this part sounds natural or polite…</string>
+    <string name="writing_feedback_improve_button">Improve phrasing</string>
+    <string name="writing_feedback_loading">Analyzing phrasing and grammar…</string>
+    <string name="writing_feedback_improved_label">Suggested phrasing</string>
+
     <!-- Word Correction Bottom Sheet -->
     <string name="correction_title">Fix word</string>
     <string name="correction_original_label">Original: %1$s</string>
